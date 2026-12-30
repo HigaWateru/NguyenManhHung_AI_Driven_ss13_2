@@ -1,0 +1,85 @@
+=== EX02 REPRO (BEFORE) ===
+Time: 2026-12-30T02:48:59.791Z
+
+[#1] Đặt lịch (sai dạng)
+  Request : POST /api/bookings  body="{bad"
+  Response: Không trả lời (ECONNRESET)
+  Alive?  : Không (exitCode=1)
+  Stderr  :
+    <anonymous_script>:1
+    {bad
+     ^
+    
+    SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+        at JSON.parse (<anonymous>)
+        at Server.<anonymous> (file:///D:/code/AI%20Driven/ss13/ex02/app/server/index.js:110:23)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    
+    Node.js v24.17.0
+
+[#2] Đặt lịch (để trống)
+  Request : POST /api/bookings  body=""
+  Response: Không trả lời (ECONNRESET)
+  Alive?  : Không (exitCode=1)
+  Stderr  :
+    <anonymous_script>:1
+    
+    
+    SyntaxError: Unexpected end of JSON input
+        at JSON.parse (<anonymous>)
+        at Server.<anonymous> (file:///D:/code/AI%20Driven/ss13/ex02/app/server/index.js:110:23)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    
+    Node.js v24.17.0
+
+[#3] Đặt lịch (null)
+  Request : POST /api/bookings  body="null"
+  Response: Không trả lời (ECONNRESET)
+  Alive?  : Không (exitCode=1)
+  Stderr  :
+    file:///D:/code/AI%20Driven/ss13/ex02/app/server/index.js:112
+          roomId,
+          ^
+    
+    TypeError: Cannot destructure property 'roomId' of 'body' as it is null.
+        at Server.<anonymous> (file:///D:/code/AI%20Driven/ss13/ex02/app/server/index.js:112:7)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    
+    Node.js v24.17.0
+
+[#4] Đặt lịch (thiếu trường)
+  Request : POST /api/bookings  body="{\"roomId\":1,\"owner\":\"Nam\"}"
+  Response: 400 {"error":"Thông tin chưa hợp lệ"}
+  Alive?  : Có (exitCode=null)
+
+[#5] Hủy lịch (sai dạng)
+  Request : PATCH /api/bookings/1/cancel  body="{bad"
+  Response: Không trả lời (ECONNRESET)
+  Alive?  : Không (exitCode=1)
+  Stderr  :
+    <anonymous_script>:1
+    {bad
+     ^
+    
+    SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+        at JSON.parse (<anonymous>)
+        at Server.<anonymous> (file:///D:/code/AI%20Driven/ss13/ex02/app/server/index.js:201:27)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    
+    Node.js v24.17.0
+
+[#6] Hủy lịch (null)
+  Request : PATCH /api/bookings/1/cancel  body="null"
+  Response: 200 {"ok":true,"id":1,"status":"cancelled","cancelledIds":[1]}
+  Alive?  : Có (exitCode=null)
+
+[#7] Đặt lịch (mảng [])
+  Request : POST /api/bookings  body="[]"
+  Response: 400 {"error":"Thông tin chưa hợp lệ"}
+  Alive?  : Có (exitCode=null)
+
+[#8] Đổi giờ (null)
+  Request : PATCH /api/bookings/1/reschedule  body="null"
+  Response: 400 {"error":"Giờ kết thúc phải sau giờ bắt đầu"}
+  Alive?  : Có (exitCode=null)
+

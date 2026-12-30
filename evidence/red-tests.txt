@@ -1,0 +1,157 @@
+﻿
+> test
+> node --test
+
+▶ Booking API
+  ✔ creates a single booking and reflects it in bookings and room availability (54.312ms)
+  ✔ rejects invalid booking payloads with 400 (58.0608ms)
+  ✔ rejects overlapping bookings in the same room but allows adjacent slots and other rooms (62.9154ms)
+  ✔ handles weekly recurring bookings, validation, and partial conflicts (61.9716ms)
+  ✔ cancels a booking by status and frees the slot for re-booking (47.274ms)
+  ✔ cancels following occurrences in a weekly series (47.4886ms)
+  ✔ returns 404 when cancelling a non-existent booking (6.5856ms)
+  ✔ (1) allows cancelling a booking that starts in the future (32.063ms)
+  ✔ (2) rejects cancelling a booking that has already started or passed with 409 and Vietnamese message, keeping status booked (104.6184ms)
+  ✔ (3) cancelling following occurrences only cancels unstarted occurrences (31.5198ms)
+  ✔ returns 404 when rescheduling a non-existent booking (3.8804ms)
+  ✔ rejects invalid time ranges when rescheduling with 400 (74.2868ms)
+  ✔ rejects rescheduling a cancelled booking with 409 and keeps original times (62.1995ms)
+  ✔ rejects rescheduling a past or ongoing booking with 409 and keeps original times (111.3122ms)
+✔ Booking API (1198.5158ms)
+▶ date helpers
+  ✔ formatDateVN converts YYYY-MM-DD to DD/MM/YYYY (2.1822ms)
+  ✔ formatDateVN handles empty or non-ISO values gracefully (1.9329ms)
+  ✔ addDaysISO adds days across month and year boundaries (0.9476ms)
+  ✔ generateWeeklyDates returns weekly ISO dates for the given week count (3.2576ms)
+  ✔ isBookingNotStarted checks future date and same-day start time (0.3412ms)
+  ✔ isValidTimeRange validates HH:MM format and endTime > startTime (0.642ms)
+  ✔ reads the current time as Vietnam time on any machine (0.4083ms)
+✔ date helpers (12.1968ms)
+▶ Booking API safety
+  ✖ rejects malformed, empty, null, and array bodies on POST /api/bookings with 400 and stays alive (28.0538ms)
+  ✖ rejects malformed, null, and array bodies on cancel endpoints with 400 and stays alive (13.9012ms)
+  ✖ rejects malformed, empty, null, and array bodies on PATCH /api/bookings/:id/reschedule with 400 and stays alive (10.6819ms)
+  ✖ rejects a title made of spaces only (5.8906ms)
+  ✖ rejects a date that does not exist (5.4004ms)
+  ✖ rejects a room that does not exist (3.954ms)
+  ✖ moves a booking to a free time (10.3781ms)
+  ✖ refuses to move a booking onto another one (5.6782ms)
+✖ Booking API safety (536.3148ms)
+ℹ tests 29
+ℹ suites 3
+ℹ pass 21
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1436.2498
+
+✖ failing tests:
+
+test at tests\safety.api.test.js:19:3
+✖ rejects malformed, empty, null, and array bodies on POST /api/bookings with 400 and stays alive (28.0538ms)
+  [TypeError: fetch failed] {
+    [cause]: Error: read ECONNRESET
+        at TCP.onStreamRead (node:internal/stream_base_commons:216:20) {
+      errno: -4077,
+      code: 'ECONNRESET',
+      syscall: 'read'
+    }
+  }
+
+test at tests\safety.api.test.js:29:3
+✖ rejects malformed, null, and array bodies on cancel endpoints with 400 and stays alive (13.9012ms)
+  [TypeError: fetch failed] {
+    [cause]: Error: write ECONNRESET
+        at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+        at writevGeneric (node:internal/stream_base_commons:142:3)
+        at Socket._writeGeneric (node:net:1024:11)
+        at Socket._writev (node:net:1033:8)
+        at doWrite (node:internal/streams/writable:594:12)
+        at clearBuffer (node:internal/streams/writable:773:5)
+        at Writable.uncork (node:internal/streams/writable:529:7)
+        at AsyncWriter.write (node:internal/deps/undici/undici:8296:16)
+        at writeIterable (node:internal/deps/undici/undici:8215:23) {
+      errno: -4077,
+      code: 'ECONNRESET',
+      syscall: 'write'
+    }
+  }
+
+test at tests\safety.api.test.js:44:3
+✖ rejects malformed, empty, null, and array bodies on PATCH /api/bookings/:id/reschedule with 400 and stays alive (10.6819ms)
+  [TypeError: fetch failed] {
+    [cause]: Error: connect ECONNREFUSED 127.0.0.1:53352
+        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 53352
+    }
+  }
+
+test at tests\safety.api.test.js:54:3
+✖ rejects a title made of spaces only (5.8906ms)
+  [TypeError: fetch failed] {
+    [cause]: Error: connect ECONNREFUSED 127.0.0.1:53352
+        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 53352
+    }
+  }
+
+test at tests\safety.api.test.js:58:3
+✖ rejects a date that does not exist (5.4004ms)
+  [TypeError: fetch failed] {
+    [cause]: Error: connect ECONNREFUSED 127.0.0.1:53352
+        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 53352
+    }
+  }
+
+test at tests\safety.api.test.js:62:3
+✖ rejects a room that does not exist (3.954ms)
+  [TypeError: fetch failed] {
+    [cause]: Error: connect ECONNREFUSED 127.0.0.1:53352
+        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 53352
+    }
+  }
+
+test at tests\safety.api.test.js:66:3
+✖ moves a booking to a free time (10.3781ms)
+  [TypeError: fetch failed] {
+    [cause]: Error: connect ECONNREFUSED 127.0.0.1:53352
+        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 53352
+    }
+  }
+
+test at tests\safety.api.test.js:77:3
+✖ refuses to move a booking onto another one (5.6782ms)
+  [TypeError: fetch failed] {
+    [cause]: Error: connect ECONNREFUSED 127.0.0.1:53352
+        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1706:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 53352
+    }
+  }

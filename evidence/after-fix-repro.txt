@@ -1,0 +1,43 @@
+=== EX02 REPRO (AFTER) ===
+Time: 2026-12-30T02:51:32.483Z
+
+[#1] Đặt lịch (sai dạng)
+  Request : POST /api/bookings  body="{bad"
+  Response: 400 {"error":"Dữ liệu không hợp lệ"}
+  Alive?  : Có (exitCode=null)
+
+[#2] Đặt lịch (để trống)
+  Request : POST /api/bookings  body=""
+  Response: 400 {"error":"Dữ liệu không hợp lệ"}
+  Alive?  : Có (exitCode=null)
+
+[#3] Đặt lịch (null)
+  Request : POST /api/bookings  body="null"
+  Response: 400 {"error":"Dữ liệu không hợp lệ"}
+  Alive?  : Có (exitCode=null)
+
+[#4] Đặt lịch (thiếu trường)
+  Request : POST /api/bookings  body="{\"roomId\":1,\"owner\":\"Nam\"}"
+  Response: 400 {"error":"Thông tin chưa hợp lệ"}
+  Alive?  : Có (exitCode=null)
+
+[#5] Hủy lịch (sai dạng)
+  Request : PATCH /api/bookings/1/cancel  body="{bad"
+  Response: 400 {"error":"Dữ liệu không hợp lệ"}
+  Alive?  : Có (exitCode=null)
+
+[#6] Hủy lịch (null)
+  Request : PATCH /api/bookings/1/cancel  body="null"
+  Response: 400 {"error":"Dữ liệu không hợp lệ"}
+  Alive?  : Có (exitCode=null)
+
+[#7] Đặt lịch (mảng [])
+  Request : POST /api/bookings  body="[]"
+  Response: 400 {"error":"Dữ liệu không hợp lệ"}
+  Alive?  : Có (exitCode=null)
+
+[#8] Đổi giờ (null)
+  Request : PATCH /api/bookings/1/reschedule  body="null"
+  Response: 400 {"error":"Dữ liệu không hợp lệ"}
+  Alive?  : Có (exitCode=null)
+
