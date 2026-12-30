@@ -37,6 +37,23 @@ const send = (response, status, body) => {
   response.end(JSON.stringify(body));
 };
 
+const parseJsonObjectBody = async (request, {allowEmpty = false} = {}) => {
+  let raw = '';
+  for await (const chunk of request) raw += chunk;
+  if (!raw.trim()) {
+    return allowEmpty ? {ok: true, body: {}} : {ok: false};
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return {ok: false};
+    }
+    return {ok: true, body: parsed};
+  } catch {
+    return {ok: false};
+  }
+};
+
 const sendStatic = (response, filePath, headOnly) => {
   const ext = extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
@@ -74,6 +91,7 @@ const serveFrontend = (request, response, pathname) => {
 };
 
 createServer(async (request, response) => {
+  try {
   const url = new URL(request.url, 'http://localhost');
   if (request.method === 'GET' && url.pathname === '/api/health') {
     return send(response, 200, {ok: true});
@@ -105,9 +123,11 @@ createServer(async (request, response) => {
   }
 
   if (request.method === 'POST' && url.pathname === '/api/bookings') {
-    let raw = '';
-    for await (const chunk of request) raw += chunk;
-    const body = JSON.parse(raw);
+    const parsedBody = await parseJsonObjectBody(request, {allowEmpty: false});
+    if (!parsedBody.ok) {
+      return send(response, 400, {error: 'Dữ liệu không hợp lệ'});
+    }
+    const body = parsedBody.body;
     const {
       roomId,
       owner,
@@ -194,13 +214,11 @@ createServer(async (request, response) => {
   const cancelMatch = url.pathname.match(/^\/api\/bookings\/(\d+)\/cancel$/);
   if ((request.method === 'PATCH' || request.method === 'POST') && cancelMatch) {
     const bookingId = Number(cancelMatch[1]);
-    let raw = '';
-    for await (const chunk of request) raw += chunk;
-    let scope = 'single';
-    if (raw.trim()) {
-      const parsed = JSON.parse(raw);
-      if (parsed?.scope === 'following') scope = 'following';
+    const parsedBody = await parseJsonObjectBody(request, {allowEmpty: true});
+    if (!parsedBody.ok) {
+      return send(response, 400, {error: 'Dữ liệu không hợp lệ'});
     }
+    const scope = parsedBody.body.scope === 'following' ? 'following' : 'single';
 
     const existing = db
       .prepare('SELECT id, status, series_id AS seriesId, date, start_time AS startTime FROM bookings WHERE id = ?')
@@ -239,14 +257,11 @@ createServer(async (request, response) => {
   const rescheduleMatch = url.pathname.match(/^\/api\/bookings\/(\d+)\/reschedule$/);
   if (request.method === 'PATCH' && rescheduleMatch) {
     const bookingId = Number(rescheduleMatch[1]);
-    let raw = '';
-    for await (const chunk of request) raw += chunk;
-    let payload;
-    try {
-      payload = (raw.trim() && JSON.parse(raw)) || {};
-    } catch {
+    const parsedBody = await parseJsonObjectBody(request, {allowEmpty: false});
+    if (!parsedBody.ok) {
       return send(response, 400, {error: 'Dữ liệu không hợp lệ'});
     }
+    const payload = parsedBody.body;
 
     const {startTime, endTime} = payload;
     if (!isValidTimeRange(startTime, endTime)) {
@@ -288,4 +303,11 @@ createServer(async (request, response) => {
     }
   }
   return send(response, 404, {error: 'Không tìm thấy'});
+  } catch (error) {
+    console.error('Unhandled request error:', error);
+    if (!response.headersSent) {
+      return send(response, 500, {error: 'Lỗi hệ thống'});
+    }
+    response.end();
+  }
 }).listen(port, () => console.log(`App listening on port ${port}`));

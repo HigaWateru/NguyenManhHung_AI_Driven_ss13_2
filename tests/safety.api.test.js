@@ -14,6 +14,42 @@ describe('Booking API safety', () => {
   });
 
   const post = (body) => server.api('/api/bookings', {method: 'POST', body});
+  const VIETNAMESE_ERROR_RE = /[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/i;
+
+  it('rejects malformed, empty, null, and array bodies on POST /api/bookings with 400 and stays alive', async () => {
+    for (const badBody of ['{bad', '', 'null', '[]']) {
+      const res = await post(badBody);
+      assert.equal(res.status, 400);
+      assert.equal(typeof res.body.error, 'string');
+      assert.match(res.body.error, VIETNAMESE_ERROR_RE);
+      assert.equal((await server.api('/api/health')).status, 200);
+    }
+  });
+
+  it('rejects malformed, null, and array bodies on cancel endpoints with 400 and stays alive', async () => {
+    for (const badBody of ['{bad', 'null', '[]']) {
+      const res = await server.api('/api/bookings/1/cancel', {method: 'PATCH', body: badBody});
+      assert.equal(res.status, 400);
+      assert.equal(typeof res.body.error, 'string');
+      assert.match(res.body.error, VIETNAMESE_ERROR_RE);
+      assert.equal((await server.api('/api/health')).status, 200);
+    }
+    const postRes = await server.api('/api/bookings/1/cancel', {method: 'POST', body: '{bad'});
+    assert.equal(postRes.status, 400);
+    assert.equal(typeof postRes.body.error, 'string');
+    assert.match(postRes.body.error, VIETNAMESE_ERROR_RE);
+    assert.equal((await server.api('/api/health')).status, 200);
+  });
+
+  it('rejects malformed, empty, null, and array bodies on PATCH /api/bookings/:id/reschedule with 400 and stays alive', async () => {
+    for (const badBody of ['{bad', '', 'null', '[]']) {
+      const res = await server.api('/api/bookings/1/reschedule', {method: 'PATCH', body: badBody});
+      assert.equal(res.status, 400);
+      assert.equal(typeof res.body.error, 'string');
+      assert.match(res.body.error, VIETNAMESE_ERROR_RE);
+      assert.equal((await server.api('/api/health')).status, 200);
+    }
+  });
 
   it('rejects a title made of spaces only', async () => {
     assert.equal((await post(JSON.stringify({...valid, title: '   '}))).status, 400);
